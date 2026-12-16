@@ -516,16 +516,18 @@ A working setup is step one. A *good* setup is fast, doesn't wander, and gets to
 
 #### Knob 1: Reasoning effort
 
-Qwen 4's levels are `xhigh`, `high` (default), `low` and `off`. Hermes has its own reasoning setting (`--reasoning LEVEL` for one run, `agent.reasoning_effort` in `config.yaml` to make it stick) with a wider vocabulary: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` and `ultra`. Not every Hermes level has an exact Qwen 4 match, and how each server maps the extra levels isn't well documented, so stick to the four values Qwen 4 actually supports.
+Qwen 4's model card lists four levels: `xhigh`, `high` (default), `low` and `off`. Hermes has its own reasoning setting (`--reasoning LEVEL` for one run, `agent.reasoning_effort` in `config.yaml` to make it stick) with a wider vocabulary: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` and `ultra`.
 
-| Task | Suggested effort |
+One important gotcha in Hermes v1.0.4: **Hermes does not accept the word `off`**. Passing `--reasoning off` logs a warning and leaves thinking on, and `agent.reasoning_effort: off` is ignored. To disable thinking in Hermes, use **`none`** (or `false` in YAML). Also, Hermes's default `agent.reasoning_effort` is `medium`, which Qwen 4 does not define (and servers like `llama-server` can reject with a chat-template error); set `agent.reasoning_effort` explicitly to one of the four values below:
+
+| Task | Hermes setting |
 |---|---|
 | Quick lookups, chat, summarizing a page | `low` |
-| Everyday agent work (files, commands, research) | `high` (default) |
+| Everyday agent work (files, commands, research) | `high` (Qwen 4 default) |
 | Hard multi-step coding or planning | `xhigh`, ideally on Qwen4-Max |
-| Scripted, predictable jobs (formatting, extraction) | `off` |
+| Scripted, predictable jobs (formatting, extraction) | `none` (disables thinking) |
 
-Be aware that the "off" spelling is not consistent across the ecosystem in December 2026: the Qwen model card says `off`, vLLM's recipe says `none`, and the Qwen chat template also accepts `enable_thinking: false`. On Ollama 0.40.22, both `reasoning_effort: "off"` and `"none"` turned thinking off in testing (and `ollama run qwen4 --think=false` does the same at the command line). If turning thinking off doesn't seem to work on another server, try the other spelling.
+How Hermes sends those on the wire depends on the provider. With `provider: custom` (Ollama, llama.cpp, vLLM, SGLang), Hermes maps `none` to `reasoning_effort: "none"` (plus `think: false` on Ollama URLs) and forwards `low`, `high` and `xhigh` as top-level `reasoning_effort` (clamping `ultra` down to `max`). On Ollama 0.40.22, both `reasoning_effort: "off"` and `"none"` turned thinking off in testing (and `ollama run qwen4 --think=false` does the same at the command line). On Alibaba Cloud's API, `reasoning_effort` accepts `low`, `high` and `xhigh`, while disabling thinking uses `enable_thinking: false` in `extra_body`; note that in Hermes v1.0.4 the built-in `alibaba` provider profile does not forward `agent.reasoning_effort` on its own, so use `provider: custom` (or `request_overrides`) if you need per-request reasoning control on Model Studio.
 
 #### Knob 2: Sampling
 
@@ -1443,7 +1445,7 @@ Useful commands throughout: `hermes logs` (add `errors` or `gateway` for those l
 | Very slow first reply, then fine | Model loading, or a long prompt being processed | `OLLAMA_KEEP_ALIVE`; shorter context; smaller `SOUL.md` and memory |
 | Everything slows to a crawl | The machine is swapping | Smaller quant (§9), smaller context, or close other apps; check memory pressure |
 | The model loops, repeating the same tool call | Effort too low for the task, or a broken tool output | Raise reasoning effort; check the tool's output in the logs; cap with `--max-turns` |
-| "Thinking off" doesn't turn thinking off | Spelling differs by server | Try `off`, `none`, or `enable_thinking: false` (§13) |
+| "Thinking off" doesn't turn thinking off | Hermes rejects `off`, or the server expects `enable_thinking: false` | Use `--reasoning none` (or `agent.reasoning_effort: none`) in Hermes; for Alibaba/raw requests pass `enable_thinking: false` (§13) |
 | Telegram bot doesn't answer | Gateway stopped, wrong token, or you're not allowlisted | `hermes gateway status`; `hermes logs gateway`; check your numeric ID |
 | A stranger got an answer from your bot | Allowlist wrong, an "allow all" switch on, or a pairing approved by mistake | Stop the gateway now; fix the allowlist; `hermes pairing list` and `revoke`; then §28 |
 | A cron job never ran | Gateway not running, machine asleep, or the job is paused | `hermes cron status`; `hermes cron list`; `hermes cron runs`; `hermes cron doctor` |
@@ -1513,7 +1515,7 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 | top_p | 0.95 | 0.80 |
 | top_k | 20 | 20 |
 | presence_penalty | 0.0 | 1.5 |
-| Reasoning levels | `xhigh`, `high` (default), `low` | `off` (or `none`, or `enable_thinking: false`) |
+| Reasoning levels | `xhigh`, `high` (default), `low` | `none` in Hermes (`off` on Qwen's model card; `enable_thinking: false` on Alibaba API) |
 
 ### Safety Settings (§15–§22)
 
