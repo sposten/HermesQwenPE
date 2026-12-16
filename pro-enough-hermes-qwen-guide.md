@@ -1023,11 +1023,12 @@ Messaging links bring *you* to the agent. These links bring *your life* to the a
 
 #### Email
 
-Hermes can watch an IMAP inbox and reply over SMTP, using `EMAIL_ADDRESS`, `EMAIL_PASSWORD` and the server host and port settings.
+Hermes can watch an IMAP inbox and reply over SMTP, requiring `EMAIL_ADDRESS`, `EMAIL_PASSWORD`, `EMAIL_IMAP_HOST` and `EMAIL_SMTP_HOST` (plus port/TLS settings if your provider uses non-default ports).
 
 - **Create a dedicated mailbox for the agent** (for example, a new address used only for this), and *forward* to it the specific mail you want handled, using a filter in your real account. Never give it the login to your primary address.
 - **Use an app password, never your main password.** Most providers that allow IMAP require two-factor authentication plus a separate app password; that's the one you put in `.env`, and you can revoke it without changing your real password.
-- **Leave unknown senders ignored.** By default the email platform ignores senders who aren't allowlisted or paired, because, as the docs note, an inbox contains plenty of unrelated mail. Keep it that way and set `EMAIL_ALLOWED_USERS` to your own addresses.
+- **Leave unknown senders ignored.** By default the email platform silently drops senders who aren't allowlisted or paired (as well as automated/bulk-mail senders), rather than sending pairing codes into a noisy inbox. Keep it that way and set `EMAIL_ALLOWED_USERS` to your own full email addresses.
+- **Keep sender authentication on (`EMAIL_AUTHSERV_ID`).** An attacker can forge an email's `From:` header to match an allowlisted address. To block spoofed mail, Hermes verifies the receiving mail server's `Authentication-Results` header (DKIM/DMARC/SPF) by default and drops unauthenticated messages. Set `EMAIL_AUTHSERV_ID` (or `platforms.email.authserv_id`) to your receiving mail server's authserv-id instead of disabling the check with `EMAIL_TRUST_FROM_HEADER=true`.
 - **Prefer read-and-summarize over send.** An agent that can only report to you on Telegram is far safer than one that can send email to anyone. If it must send, limit it to replying to allowlisted senders.
 
 Email is the classic prompt-injection channel: anyone in the world can put text in front of your agent for the cost of one message. Phishers already send emails written *for* AI assistants.
@@ -1541,7 +1542,7 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 | Slack | `SLACK_BOT_TOKEN` (`xoxb-`), `SLACK_APP_TOKEN` (`xapp-`) | `SLACK_ALLOWED_USERS` |
 | Signal | `SIGNAL_HTTP_URL`, `SIGNAL_ACCOUNT` | `SIGNAL_ALLOWED_USERS` |
 | WhatsApp | `hermes whatsapp-cloud` (official) or `hermes whatsapp` (unofficial bridge) | `WHATSAPP_ALLOWED_USERS` (no `+`) |
-| Email | `EMAIL_ADDRESS`, `EMAIL_PASSWORD` (an app password) | `EMAIL_ALLOWED_USERS` |
+| Email | `EMAIL_ADDRESS`, `EMAIL_PASSWORD` (app password), `EMAIL_IMAP_HOST`, `EMAIL_SMTP_HOST`, `EMAIL_AUTHSERV_ID` | `EMAIL_ALLOWED_USERS` (full addresses) |
 | All platforms | | `GATEWAY_ALLOWED_USERS` |
 
 | Pairing | Command |
