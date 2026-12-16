@@ -412,6 +412,7 @@ If you have a datacenter-class GPU (an H100, H200 or Blackwell card) or a DGX Sp
 
 ```bash
 vllm serve Qwen/Qwen4-35B-A3B-FP8 \
+  --trust-remote-code \
   --enable-auto-tool-choice \
   --tool-call-parser qwen4 \
   --reasoning-parser qwen4 \
@@ -419,13 +420,14 @@ vllm serve Qwen/Qwen4-35B-A3B-FP8 \
   --host 127.0.0.1 --port 8000
 ```
 
-The three flags that matter for an agent:
+The flags that matter for an agent:
 
+- `--trust-remote-code` is required by the current Qwen 4 recipe until the architecture lands in a stable release; use it only with official `Qwen/` weights or repositories you have inspected.
 - `--enable-auto-tool-choice` lets the model decide when to call tools.
 - `--tool-call-parser qwen4` converts Qwen 4's tool-call format into structured calls.
 - `--reasoning-parser qwen4` separates the model's thinking from its answer, so Hermes doesn't treat thoughts as output.
 
-As of mid-December 2026 the recipe calls for a very recent vLLM (a nightly build or the `vllm/vllm-openai:qwen4` Docker image). Older vLLM versions don't know the `qwen4` parsers. The recipe also shows optional extras such as MTP speculative decoding (`--speculative-config`) and a compressed KV cache; add them once the basic setup works.
+As of mid-December 2026 the recipe still calls for a very recent vLLM (a nightly build or the `vllm/vllm-openai:qwen4` Docker image), because stable releases predating Qwen 4 don't know the `qwen4` parsers. The recipe also shows optional extras such as MTP speculative decoding (`--speculative-config`) and a compressed KV cache (`--kv-cache-dtype nvfp4`); add them once the basic setup works.
 
 > [!CAUTION]
 > **Generic guides show the wrong parser.** Hermes's provider docs and many older tutorials use `--tool-call-parser hermes` or `qwen3_xml` as the example. Those are right for older models, not Qwen 4. If the agent describes commands instead of running them, the parser is the first thing to check.
@@ -434,11 +436,12 @@ As of mid-December 2026 the recipe calls for a very recent vLLM (a nightly build
 
 ```bash
 python3 -m sglang.launch_server --model-path Qwen/Qwen4-35B-A3B-FP8 \
+  --trust-remote-code \
   --tool-call-parser qwen4 --reasoning-parser qwen4 \
   --context-length 131072 --host 127.0.0.1 --port 30000
 ```
 
-SGLang's default output limit per request is very small, so set a generous maximum output length on the server side, or long answers will be cut off mid-sentence.
+Both `--tool-call-parser qwen4 --reasoning-parser qwen4` and `auto` are supported on current SGLang builds for Qwen 4; naming `qwen4` explicitly avoids template-detection surprises. SGLang's default output limit per request is small for a thinking model, so set a generous maximum output length on the server side, or long answers will be cut off mid-sentence.
 
 #### Connect Hermes
 
@@ -1489,8 +1492,8 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 | Ollama | `ollama pull qwen4` | `http://localhost:11434/v1` | Ollama 0.40.22+; context 65536 or more (check `ollama ps`) |
 | Ollama shortcut | `ollama launch hermes --model qwen4` | (set for you) | Same context rule |
 | llama.cpp | `llama-server -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M --jinja -c 65536` | `http://127.0.0.1:8080/v1` | `--jinja` |
-| vLLM | `vllm serve Qwen/Qwen4-35B-A3B-FP8 --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4` | `http://127.0.0.1:8000/v1` | A very recent vLLM |
-| SGLang | `python3 -m sglang.launch_server --model-path Qwen/Qwen4-35B-A3B-FP8 --tool-call-parser qwen4 --reasoning-parser qwen4` | `http://127.0.0.1:30000/v1` | Raise the output limit |
+| vLLM | `vllm serve Qwen/Qwen4-35B-A3B-FP8 --trust-remote-code --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4` | `http://127.0.0.1:8000/v1` | Nightly vLLM or `:qwen4` image |
+| SGLang | `python3 -m sglang.launch_server --model-path Qwen/Qwen4-35B-A3B-FP8 --trust-remote-code --tool-call-parser qwen4 --reasoning-parser qwen4` | `http://127.0.0.1:30000/v1` | Raise the output limit |
 | LM Studio | `lms server start`; `lms load <model> --context-length 65536` | `http://localhost:1234/v1` | 0.3.6+ for tools |
 
 ### Qwen4-Max on Alibaba Cloud (§12)
