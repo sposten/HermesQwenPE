@@ -310,10 +310,11 @@ The good news from testing: with a current Ollama, **tool calling and thinking w
 
 #### The context trap
 
-This is the single most common problem with Ollama and agents. Ollama picks a default context size based on your hardware, and on machines with less than 24 GB of VRAM that default can be as low as 4,096 tokens. Hermes needs at least 64,000. Set it on the server side, before the model loads:
+This is the single most common problem with Ollama and agents. Ollama picks a default context size based on your hardware: machines with less than 24 GiB of VRAM default to 4,096 tokens, and 24–48 GiB machines default to 32,768 tokens. Both are below Hermes's 64,000-token minimum. Set it on the server side, before the model loads:
 
 ```bash
-# macOS (Ollama app): set it for the app, then restart Ollama
+# macOS (Ollama app): set it for this session, then restart Ollama
+# (For a reboot-proof setting, use the Ollama app's Settings -> Context Length)
 launchctl setenv OLLAMA_CONTEXT_LENGTH 65536
 
 # Linux (systemd service)
@@ -330,13 +331,13 @@ Then check what you actually got. After sending one message, run:
 ollama ps
 ```
 
-The `CONTEXT` column shows the context the loaded model really has. If it says 4096, the setting did not take, and the agent will behave as if it has amnesia.
+The `CONTEXT` column shows the context the loaded model really has. If it says 4096 or 32768, the setting did not take, and the agent will behave as if it has amnesia (or Hermes will refuse to start).
 
-On a big-memory Mac you may not need to set anything. In testing on a 64 GB Apple Silicon Mac with no context setting at all, Ollama 0.40.22 loaded Qwen 4 with a 262,144-token context by itself. Smaller machines get smaller defaults, so always check `ollama ps` rather than assuming. Two more things testing showed: a context set with `launchctl setenv` is forgotten after a reboot (re-run it, or rely on Ollama's default if it's big enough), and Hermes's `model.ollama_num_ctx` setting did not change the context Ollama allocated through its OpenAI-compatible endpoint, so set the context on the Ollama side.
+On a big-memory Mac you may not need to set anything. In testing on a 64 GB Apple Silicon Mac with no context setting at all, Ollama 0.40.22 loaded Qwen 4 with a 262,144-token context by itself (machines with more than 48 GiB of VRAM or unified memory scale up automatically). Smaller machines get smaller defaults, so always check `ollama ps` rather than assuming. Three more practical details: `launchctl setenv` is forgotten after a reboot (on macOS, set **Context Length** in the Ollama menu-bar app's **Settings** — then quit and reopen Ollama — or bake `PARAMETER num_ctx 65536` into a custom `Modelfile` so it persists across reboots); Hermes's `model.ollama_num_ctx` setting sends `options.num_ctx`, which Ollama's `/v1` OpenAI-compatible endpoint ignores, so always set context on the Ollama side; and Ollama's own launcher below configures the endpoint and model but does not raise Ollama's server-side context length for you.
 
 #### Connect Hermes
 
-The quickest route is Ollama's own launcher, which configures Hermes for you:
+The quickest route is Ollama's own launcher, which configures Hermes's endpoint and model for you (you still need a 64K+ context on the Ollama side):
 
 ```bash
 ollama launch hermes --model qwen4
