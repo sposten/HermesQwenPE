@@ -552,7 +552,7 @@ More context is not free. Every token in the conversation is re-read on every st
 Thinking models need room to think. If answers stop mid-sentence, the server's output limit is too low. On Alibaba's API, `max_tokens` for `qwen4-max` covers thinking *and* the answer together, and the docs recommend the newer `max_completion_tokens` parameter. On SGLang, raise the small default output limit.
 
 > [!TIP]
-> **A "fast lane" for small jobs.** Hermes uses the main model for its own background tasks (such as judging whether a command is risky or compressing a long conversation). That can make a big cloud model expensive and a local one slow. If you run a big model, look at the `auxiliary` section of `config.yaml` (`hermes config show`) to route those side jobs to a cheaper or faster model.
+> **A "fast lane" for small jobs.** By default (`provider: "auto"`), Hermes tries your main model first for background tasks — and can fall back to OpenRouter or Nous Portal if you have keys set there. That can make a big cloud model expensive and a local one slow. Under the `auxiliary` section of `config.yaml`, you can route individual side jobs — including `auxiliary.approval` (smart-approval risk checks), `auxiliary.compression` (context compression), `auxiliary.title_generation`, `auxiliary.vision` and `auxiliary.background_review` — by setting `provider`, `model` and an optional lower `reasoning_effort` (for example `low` or `none`). If you also have an OpenRouter key in `.env` and don't want background tasks silently spending on paid models there, set `auxiliary.free_only: true`.
 
 ### 14. First-Run Checklist and Smoke Tests
 
