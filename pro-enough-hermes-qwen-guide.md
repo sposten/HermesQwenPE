@@ -147,7 +147,7 @@ Here are the sizes of the common builds as listed by their publishers in Decembe
 
 | Build | Where it's published | Approximate size |
 |---|---|---|
-| Ollama `qwen4` (default, Q4_K_M) | ollama.com/library/qwen4 | 37 GB |
+| Ollama `qwen4` (default tag; on Apple Silicon it resolves to the MLX nvfp4 build) | ollama.com/library/qwen4 | 36–37 GB on disk; about 25 GB in memory on a tested 64 GB Mac |
 | Ollama `qwen4:35b-a3b-nvfp4` (MLX, Apple Silicon) | ollama.com | 36 GB |
 | Ollama `qwen4:35b-a3b-bf16` (full precision) | ollama.com | 114 GB |
 | Unsloth GGUF `UD-Q4_K_M` | huggingface.co/unsloth/Qwen4-35B-A3B-GGUF | 35.2 GB |
@@ -300,11 +300,13 @@ Ollama is the friendliest way to run Qwen 4 locally on macOS, Linux or Windows. 
 
 ```bash
 ollama --version
-ollama pull qwen4            # the default Q4_K_M build, about 37 GB
+ollama pull qwen4            # about 36-37 GB; needs Ollama 0.40.22 or newer
 ollama run qwen4 "Say hello in five words."
 ```
 
-Other tags exist for specific hardware: `qwen4:35b-a3b-nvfp4` is an MLX build for Apple Silicon, and the `bf16` tags are full precision (114 GB). Use a recent Ollama release; very new model architectures need very new runtimes, and if `pull` fails with an "unsupported architecture" error, update Ollama first.
+**Qwen 4 needs Ollama 0.40.22 or newer.** An older Ollama refuses the pull with a clear message ("model requires ollama version v0.40.22 or newer"), so update Ollama first. On Apple Silicon, the default `qwen4` tag gives you the MLX `nvfp4` build: on a 64 GB M-series Mac it came down as 36 GB and used about 25 GB of memory once loaded, running on Ollama's MLX runner. Other tags exist for specific needs, such as `qwen4:35b-a3b-q4_K_M` (GGUF) and the `bf16` tags (full precision, 114 GB). `ollama show qwen4` tells you what you actually got: architecture, quantization, the minimum Ollama version, the context length, the thinking levels it supports (`off`, `low`, `high`, `xhigh`) and the default sampling settings.
+
+The good news from testing: with a current Ollama, **tool calling and thinking work out of the box**. Ollama ships Qwen 4's own parser and renderer, so there are no parser flags to get wrong.
 
 #### The context trap
 
@@ -328,7 +330,9 @@ Then check what you actually got. After sending one message, run:
 ollama ps
 ```
 
-The `CONTEXT` column shows the context the loaded model really has. If it says 4096, the setting did not take, and the agent will behave as if it has amnesia. (Hermes also has a `model.ollama_num_ctx` setting that asks for a context size per request, but setting it at the server is more reliable.)
+The `CONTEXT` column shows the context the loaded model really has. If it says 4096, the setting did not take, and the agent will behave as if it has amnesia.
+
+On a big-memory Mac you may not need to set anything. In testing on a 64 GB Apple Silicon Mac with no context setting at all, Ollama 0.40.22 loaded Qwen 4 with a 262,144-token context by itself. Smaller machines get smaller defaults, so always check `ollama ps` rather than assuming. Two more things testing showed: a context set with `launchctl setenv` is forgotten after a reboot (re-run it, or rely on Ollama's default if it's big enough), and Hermes's `model.ollama_num_ctx` setting did not change the context Ollama allocated through its OpenAI-compatible endpoint, so set the context on the Ollama side.
 
 #### Connect Hermes
 
@@ -521,7 +525,7 @@ Qwen 4's levels are `xhigh`, `high` (default), `low` and `off`. Hermes has its o
 | Hard multi-step coding or planning | `xhigh`, ideally on Qwen4-Max |
 | Scripted, predictable jobs (formatting, extraction) | `off` |
 
-Be aware that the "off" spelling is not consistent across the ecosystem in December 2026: the Qwen model card says `off`, vLLM's recipe says `none`, and the Qwen chat template also accepts `enable_thinking: false`. If turning thinking off doesn't seem to work, try the other spelling for your server.
+Be aware that the "off" spelling is not consistent across the ecosystem in December 2026: the Qwen model card says `off`, vLLM's recipe says `none`, and the Qwen chat template also accepts `enable_thinking: false`. On Ollama 0.40.22, both `reasoning_effort: "off"` and `"none"` turned thinking off in testing (and `ollama run qwen4 --think=false` does the same at the command line). If turning thinking off doesn't seem to work on another server, try the other spelling.
 
 #### Knob 2: Sampling
 
@@ -1482,7 +1486,7 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 
 | Server | Start | Hermes base URL | Must-have |
 |---|---|---|---|
-| Ollama | `ollama pull qwen4` | `http://localhost:11434/v1` | `OLLAMA_CONTEXT_LENGTH=65536` or more; check `ollama ps` |
+| Ollama | `ollama pull qwen4` | `http://localhost:11434/v1` | Ollama 0.40.22+; context 65536 or more (check `ollama ps`) |
 | Ollama shortcut | `ollama launch hermes --model qwen4` | (set for you) | Same context rule |
 | llama.cpp | `llama-server -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M --jinja -c 65536` | `http://127.0.0.1:8080/v1` | `--jinja` |
 | vLLM | `vllm serve Qwen/Qwen4-35B-A3B-FP8 --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4` | `http://127.0.0.1:8000/v1` | A very recent vLLM |
