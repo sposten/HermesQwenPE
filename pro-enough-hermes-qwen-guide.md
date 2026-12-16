@@ -475,14 +475,16 @@ When you want the flagship, or you don't have the hardware, rent Qwen from Aliba
 
 #### Connect Hermes the built-in way
 
-Hermes has a provider for Alibaba's cloud called `alibaba`, which reads the key from `DASHSCOPE_API_KEY`:
+Hermes has a built-in provider for Alibaba's cloud called `alibaba`, which reads the key from `DASHSCOPE_API_KEY`:
 
 ```bash
 hermes config set DASHSCOPE_API_KEY sk-FAKE-EXAMPLE-KEY
 hermes chat --provider alibaba --model qwen4-max
 ```
 
-The built-in provider talks to `https://dashscope-intl.aliyuncs.com/compatible-mode/v1`, Alibaba's long-standing international OpenAI-compatible endpoint (mainland China accounts use `https://dashscope.aliyuncs.com/compatible-mode/v1`). Alibaba's current docs describe newer per-workspace URLs of the form `https://<WorkspaceId>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1` and say the older address still works. If you need a specific region or the workspace URL, use a custom endpoint instead:
+Even if `qwen4-max` does not appear yet in the interactive `hermes model` picker's static list (v1.0.4's built-in list stops at `qwen3.8-max`), passing `--model qwen4-max` (or writing `default: qwen4-max` in `config.yaml`) sends the ID straight through to Alibaba's API.
+
+The built-in `alibaba` provider talks to `https://dashscope-intl.aliyuncs.com/compatible-mode/v1`, Alibaba's long-standing international OpenAI-compatible endpoint (mainland China accounts can use Hermes's `alibaba-cn` provider at `https://dashscope.aliyuncs.com/compatible-mode/v1`). Alibaba's current docs describe newer per-workspace URLs of the form `https://<WorkspaceId>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1` and say the older address still works. If you need a specific region or a per-workspace URL, either set `DASHSCOPE_BASE_URL` in `.env` with the built-in `alibaba` provider, or configure a custom endpoint:
 
 ```yaml
 model:
@@ -498,15 +500,15 @@ model:
 
 | Model id | Notes |
 |---|---|
-| `qwen4-max` | The flagship. 1M context; up to 131,072 output tokens without thinking and 262,144 with thinking. |
+| `qwen4-max` | The flagship. 1M context; up to 131,072 output tokens without thinking and 262,144 with thinking. About \$1.50 input / \$4.50 output per million tokens (Singapore/Virginia, Dec 2026). |
 | `qwen4-max-preview` | Retired; requests are routed to `qwen4-max`. |
-| `qwen4-35b-a3b` | The open model, hosted. Check the current price list before relying on it. |
+| `qwen4-35b-a3b` | The open model, hosted. 1M context; about \$0.06 input / \$0.36 output per million tokens (Singapore, Dec 2026). Check the current price list before relying on it. |
 
 > [!NOTE]
 > **The old free Qwen login is gone.** Some tutorials show a "Qwen OAuth" provider that used a free Qwen account. It was discontinued on April 15, 2026. Use an API key.
 
 > [!CAUTION]
-> **Coding Plan and Token Plan are different products.** Alibaba also sells subscription "Coding Plan" and "Token Plan" bundles, which Hermes supports as separate providers (`alibaba-coding-plan` and `alibaba-token-plan`, each with its own key variable). Read their terms: subscription plans meant for coding tools may not allow every use, and the Hermes provider docs mention an old problem where a misnamed Coding Plan provider silently fell through to a different provider. After any setup change, confirm which provider and model are really in use with `hermes status`.
+> **Coding Plan and Token Plan are different products.** Alibaba also sells subscription "Coding Plan" and "Token Plan" bundles, which Hermes supports as separate providers (`alibaba-coding-plan`, reading `ALIBABA_CODING_PLAN_API_KEY` with a fallback to `DASHSCOPE_API_KEY`, and `alibaba-token-plan`, reading `ALIBABA_TOKEN_PLAN_API_KEY`). Read their terms: subscription plans meant for coding tools may not allow every use, and the Hermes provider docs mention an old problem where a misnamed Coding Plan provider silently fell through to a different provider. After any setup change, confirm which provider and model are really in use with `hermes status`.
 
 > **Try It Yourself (5 mins):** With a key and a budget alert in place, run `hermes chat --provider alibaba --model qwen4-max -q "Reply with only the word ready" --oneshot`. Then check the usage page in the Model Studio console to see what that one call cost. Getting a feel for one call's cost is the best defense against a surprise bill.
 
@@ -1497,12 +1499,12 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 
 | Item | Value |
 |---|---|
-| Hermes provider | `alibaba`, key in `DASHSCOPE_API_KEY` |
-| Model id | `qwen4-max` |
+| Hermes provider | `alibaba` (key: `DASHSCOPE_API_KEY`, optional URL override: `DASHSCOPE_BASE_URL`); `alibaba-cn` for mainland China |
+| Model id | `qwen4-max` or `qwen4-35b-a3b` (pass explicitly; not yet in v1.0.4's static picker list) |
 | International endpoint | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` |
 | Per-workspace endpoint | `https://<WorkspaceId>.<region>.maas.aliyuncs.com/compatible-mode/v1` |
 | Context / max output | 1M / 131,072 (no thinking), 262,144 (thinking) |
-| List price (Singapore, Virginia, Dec 2026) | about \$1.50 in / \$4.50 out per million tokens |
+| List price (Singapore, Dec 2026) | `qwen4-max`: about \$1.50 in / \$4.50 out per 1M tokens; `qwen4-35b-a3b`: about \$0.06 in / \$0.36 out |
 | First thing to do | Set a budget alert |
 
 ### Tuning Qwen 4 (§13)
