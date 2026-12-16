@@ -629,7 +629,7 @@ flowchart LR
     A["Hermes (on your machine)"] --> L["local: your files, your keys"]
     A --> D["docker: a container with limits"]
     A --> S["ssh: a separate agent box"]
-    D --> W["Mounted work folder only"]
+    D --> W["Isolated container (no host mounts by default)"]
     S --> V["A VM you can wipe"]
 ```
 
@@ -642,15 +642,17 @@ hermes config set terminal.backend docker
 hermes config get terminal.docker_image      # nousresearch/hermes-sandbox:desktop
 ```
 
-The defaults are sensible: one CPU, 5,120 MB of memory, a 50 GB disk, all Linux capabilities dropped (`--cap-drop ALL`), a limit of 256 processes, and a container that persists between sessions so installed packages stick around. You can tune them with `terminal.container_cpu`, `terminal.container_memory`, `terminal.container_disk` and `terminal.container_persistent`.
+The defaults are sensible: one CPU, 5,120 MB of memory, a 50 GB disk, all Linux capabilities dropped (`--cap-drop ALL`), `no-new-privileges`, a limit of 256 processes, no host directories mounted (`terminal.docker_mount_cwd_to_workspace: false`), and a persistent per-profile container (`terminal.container_persistent: true`) so installed packages and files created inside the container (such as `~/research`, which maps to `/root/research` by default) survive between sessions. You can tune the limits with `terminal.container_cpu`, `terminal.container_memory`, `terminal.container_disk` and `terminal.container_persistent`.
 
-Two defaults deserve a second look:
+When `terminal.backend` is `docker`, Hermes runs the `terminal`, `file` (`read_file`, `write_file`, `patch`, `search_files`) and `code_execution` toolsets **inside** the container. What `terminal.backend: docker` does **not** confine is everything that runs in the Hermes process on your host: local MCP server subprocesses, the `browser` tool, plugins, hooks and skill loading. As Hermes's own `SECURITY.md` explains, if you want a hard OS boundary around every tool and plugin for an agent reading untrusted email or web content, wrap the entire Hermes process in Docker Compose or NVIDIA OpenShell.
 
-- **Network is on** (`terminal.docker_network: true`). The container can reach the internet, which the agent needs to install packages. It also means a manipulated agent could upload whatever is inside the container. Keep secrets out of the container and consider turning the network off for jobs that don't need it.
+Two Docker defaults deserve a second look:
+
+- **Network is on** (`terminal.docker_network: true`). The container can reach the internet, which the agent needs to install packages. It also means a manipulated agent could upload whatever is inside the container (and on Docker Desktop, containers can reach host services exposed via `host.docker.internal`). Keep secrets out of the container and consider turning the network off for jobs that don't need it.
 - **Environment forwarding is off** (`terminal.docker_forward_env: []`). Anything you add to that list becomes visible inside the container, to the agent and to every program it runs. Forward only what a job truly needs.
 
 > [!IMPORTANT]
-> **Containers change the approval rules.** With the `docker`, `modal`, `daytona` and `vercel_sandbox` backends, Hermes skips its dangerous-command checks, because the container is the safety boundary. That is a reasonable design, but it means the container really must be a boundary: don't mount your home folder into it, don't forward your API keys into it, and don't give it the Docker socket.
+> **Containers change the approval rules — with two caveats.** With `modal`, `daytona`, `vercel_sandbox` and an **isolated** `docker` container (no host bind mounts), Hermes skips its dangerous-command prompts because the container is the safety boundary. Two rules still hold: your own `approvals.deny` globs are **always** enforced even inside a container, and if you opt in to bind-mounting host paths into Docker (`docker_mount_cwd_to_workspace: true` or `docker_volumes`), normal dangerous-command approvals turn back on because the container can now reach host files. Still, treat the container as a real boundary: don't mount your home folder into it, don't forward your API keys into it, and don't give it the Docker socket.
 
 #### The SSH backend
 
@@ -660,7 +662,7 @@ For an always-on agent, a dedicated small machine or VM that the agent controls 
 
 ### 17. Approvals: The Agent Asks Before It Acts
 
-When the backend is `local` or `ssh`, Hermes checks every command against a list of dangerous patterns before it runs. If a command matches, you get an approval prompt (in the CLI, or as a message in your chat app), and nothing happens until you answer.
+When the backend is `local`, `ssh`, or a `docker` container with host directories bind-mounted, Hermes checks every command against a list of dangerous patterns before it runs. If a command matches, you get an approval prompt (in the CLI, or as a message in your chat app), and nothing happens until you answer.
 
 #### What gets flagged
 
@@ -689,7 +691,7 @@ hermes approvals suggest                    # proposes allowlist entries from yo
 
 Two config keys shape the rules:
 
-- `approvals.deny` holds glob patterns that are **always** blocked. Add the things you never want, such as `*git push --force*` or anything touching your production hosts.
+- `approvals.deny` holds glob patterns that are **always** blocked — even under YOLO mode, `approvals.mode: off`, or an isolated container. Add the things you never want, such as `*git push --force*` or anything touching your production hosts.
 - `command_allowlist` holds commands you have approved with "always". Review it now and then; an "always" you clicked at midnight is still in force.
 
 #### YOLO mode
