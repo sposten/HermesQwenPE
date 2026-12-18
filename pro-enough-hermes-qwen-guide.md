@@ -527,7 +527,7 @@ One important gotcha in Hermes v1.0.4: **Hermes does not accept the word `off`**
 | Hard multi-step coding or planning | `xhigh`, ideally on Qwen4-Max |
 | Scripted, predictable jobs (formatting, extraction) | `none` (disables thinking) |
 
-How Hermes sends those on the wire depends on the provider. With `provider: custom` (Ollama, llama.cpp, vLLM, SGLang), Hermes maps `none` to `reasoning_effort: "none"` (plus `think: false` on Ollama URLs) and forwards `low`, `high` and `xhigh` as top-level `reasoning_effort` (clamping `ultra` down to `max`). On Ollama 0.40.22, both `reasoning_effort: "off"` and `"none"` turned thinking off in testing (and `ollama run qwen4 --think=false` does the same at the command line). On Alibaba Cloud's API, `reasoning_effort` accepts `low`, `high` and `xhigh`, while disabling thinking uses `enable_thinking: false` in `extra_body`; note that in Hermes v1.0.4 the built-in `alibaba` provider profile does not forward `agent.reasoning_effort` on its own, so use `provider: custom` (or `request_overrides`) if you need per-request reasoning control on Model Studio.
+How Hermes sends those on the wire depends on the provider. With `provider: custom` (Ollama, llama.cpp, vLLM, SGLang), Hermes maps `none` to `reasoning_effort: "none"` (plus `think: false` on Ollama URLs) and forwards `low`, `high` and `xhigh` as top-level `reasoning_effort` (clamping `ultra` down to `max`). On Ollama 0.40.22, both `reasoning_effort: "off"` and `"none"` turned thinking off in testing (and `ollama run qwen4 --think=false` does the same at the command line). On Alibaba Cloud's API, `reasoning_effort` accepts `low`, `high` and `xhigh`, and thinking is switched off with `reasoning_effort: "none"` (Qwen's chat template also honours `enable_thinking: false` in `extra_body`); note that in Hermes v1.0.4 the built-in `alibaba` provider profile does not forward `agent.reasoning_effort` on its own, so use `provider: custom` (or `request_overrides`) if you need per-request reasoning control on Model Studio.
 
 #### Knob 2: Sampling
 
@@ -1445,7 +1445,7 @@ Useful commands throughout: `hermes logs` (add `errors` or `gateway` for those l
 | Very slow first reply, then fine | Model loading, or a long prompt being processed | `OLLAMA_KEEP_ALIVE`; shorter context; smaller `SOUL.md` and memory |
 | Everything slows to a crawl | The machine is swapping | Smaller quant (§9), smaller context, or close other apps; check memory pressure |
 | The model loops, repeating the same tool call | Effort too low for the task, or a broken tool output | Raise reasoning effort; check the tool's output in the logs; cap with `--max-turns` |
-| "Thinking off" doesn't turn thinking off | Hermes rejects `off`, or the server expects `enable_thinking: false` | Use `--reasoning none` (or `agent.reasoning_effort: none`) in Hermes; for Alibaba/raw requests pass `enable_thinking: false` (§13) |
+| "Thinking off" doesn't turn thinking off | Hermes rejects `off`, or the server expects `enable_thinking: false` | Use `--reasoning none` (or `agent.reasoning_effort: none`) in Hermes; for Alibaba/raw requests pass `reasoning_effort: "none"` or `enable_thinking: false` (§13) |
 | Telegram bot doesn't answer | Gateway stopped, wrong token, or you're not allowlisted | `hermes gateway status`; `hermes logs gateway`; check your numeric ID |
 | A stranger got an answer from your bot | Allowlist wrong, an "allow all" switch on, or a pairing approved by mistake | Stop the gateway now; fix the allowlist; `hermes pairing list` and `revoke`; then §28 |
 | A cron job never ran | Gateway not running, machine asleep, or the job is paused | `hermes cron status`; `hermes cron list`; `hermes cron runs`; `hermes cron doctor` |
@@ -1515,7 +1515,7 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 | top_p | 0.95 | 0.80 |
 | top_k | 20 | 20 |
 | presence_penalty | 0.0 | 1.5 |
-| Reasoning levels | `xhigh`, `high` (default), `low` | `none` in Hermes (`off` on Qwen's model card; `enable_thinking: false` on Alibaba API) |
+| Reasoning levels | `xhigh`, `high` (default), `low` | `none` in Hermes (`off` on Qwen's model card; `none` or `enable_thinking: false` on Alibaba API) |
 
 ### Safety Settings (§15–§22)
 
