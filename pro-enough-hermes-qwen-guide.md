@@ -502,7 +502,7 @@ model:
 |---|---|
 | `qwen4-max` | The flagship. 1M context; up to 131,072 output tokens without thinking and 262,144 with thinking. About \$1.50 input / \$4.50 output per million tokens (Singapore/Virginia, Dec 2026). |
 | `qwen4-max-preview` | Retired; requests are routed to `qwen4-max`. |
-| `qwen4-35b-a3b` | The open model, hosted. 1M context; about \$0.06 input / \$0.36 output per million tokens (Singapore, Dec 2026). Check the current price list before relying on it. |
+| `qwen4-35b-a3b` | The open model, hosted. 1M context. Check the current price list before relying on it. |
 
 > [!NOTE]
 > **The old free Qwen login is gone.** Some tutorials show a "Qwen OAuth" provider that used a free Qwen account. It was discontinued on April 15, 2026. Use an API key.
@@ -1504,7 +1504,7 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 | International endpoint | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` |
 | Per-workspace endpoint | `https://<WorkspaceId>.<region>.maas.aliyuncs.com/compatible-mode/v1` |
 | Context / max output | 1M / 131,072 (no thinking), 262,144 (thinking) |
-| List price (Singapore, Dec 2026) | `qwen4-max`: about \$1.50 in / \$4.50 out per 1M tokens; `qwen4-35b-a3b`: about \$0.06 in / \$0.36 out |
+| List price (Singapore, Dec 2026) | `qwen4-max`: about \$1.50 in / \$4.50 out per 1M tokens; `qwen4-35b-a3b`: see the price list |
 | First thing to do | Set a budget alert |
 
 ### Tuning Qwen 4 (§13)
