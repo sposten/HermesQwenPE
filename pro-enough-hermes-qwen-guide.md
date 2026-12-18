@@ -458,8 +458,8 @@ MLX is Apple's machine-learning framework, and MLX builds of Qwen 4 can be faste
 You have three options, from easiest to most hands-on:
 
 1. **Ollama's MLX tags.** `ollama pull qwen4:35b-a3b-nvfp4` and then everything in §8 applies. This is the easiest MLX route.
-2. **oMLX.** The community build `mlx-community/Qwen4-35B-A3B-oQ4e` is about 35 GB on disk, and oMLX can keep the 12.8 GB n-gram table on the SSD, bringing memory use down to about 22 GB. That makes Qwen 4 realistic on a 32 GB Mac, at some speed cost. It requires trusting the model's custom code (`trust_remote_code`), so only use builds from publishers you trust.
-3. **mlx-lm.** Good for experiments and scripts (`mlx_lm.generate --model mlx-community/Qwen4-35B-A3B-4bit-text`), but as of this edition, official `mlx-lm` support for Qwen 4 was still "on its way" according to the Hugging Face launch post. Check its server's tool-calling support before you rely on it for an agent.
+2. **oMLX.** The community build `mlx-community/Qwen4-35B-A3B-oQ4e` is about 35 GB on disk, and oMLX (v0.8.5 or newer) can keep the 12.8 GB n-gram table on the SSD, bringing memory use down to about 22 GB. That makes Qwen 4 realistic on a 32 GB Mac, at some speed cost. It requires trusting the model's custom code (`trust_remote_code`), so only use builds from publishers you trust.
+3. **mlx-lm.** As of mid-December 2026, released `mlx-lm` still raises `Model type qwen4_moe not supported`; Qwen 4 support lives in open `ml-explore/mlx-lm` pull requests (`#2140` for text-only and `#2141` for text plus vision). Until that lands in a release, stick to Ollama's MLX tags or oMLX for agent work, and check `mlx_lm.server` tool-calling support before relying on it with Hermes.
 
 Whatever server you use, the Hermes side is the same: a custom endpoint with that server's base URL and model name.
 
