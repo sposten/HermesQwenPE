@@ -1588,10 +1588,10 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 - **Agent loop:** The cycle of prompt, model reply, tool call, tool result and next prompt that every agent runs.
 - **Alibaba Cloud Model Studio:** Alibaba's cloud service for Qwen models, reached through an API key.
 - **Allowlist:** A list of the only users (or commands) that are permitted; everything else is denied.
+- **Apache 2.0:** A permissive open-source license, used for Qwen4-35B-A3B's weights.
 - **API (Application Programming Interface):** A defined way for programs to talk to each other, here usually over HTTP.
 - **API key:** A secret string that identifies you to a service and is billed to you. Treat it like a password.
 - **App password:** A separate, revocable password some email providers issue for one app, so you never hand out your real password.
-- **Apache 2.0:** A permissive open-source license, used for Qwen4-35B-A3B's weights.
 - **Approval:** Hermes asking you before it runs a command that matches a dangerous pattern.
 - **Auxiliary model:** A model Hermes uses for its own background tasks, such as risk checks or compressing a long conversation.
 
@@ -1599,8 +1599,8 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 
 - **Backend (terminal backend):** Where Hermes runs commands: `local`, `docker`, `ssh` or a cloud sandbox.
 - **BF16 (bfloat16):** A 16-bit number format; "BF16 weights" are the full-precision release.
-- **@BotFather:** Telegram's official bot for creating bots and issuing (or revoking) their tokens.
 - **Bot token:** The secret that controls a chat bot. Whoever has it controls the bot.
+- **@BotFather:** Telegram's official bot for creating bots and issuing (or revoking) their tokens.
 
 ### C
 
@@ -1639,8 +1639,8 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 ### H
 
 - **Hardline blocklist:** A short list of catastrophic commands Hermes always blocks, whatever the approval mode.
-- **Hermes (models):** Nous Research's fine-tuned language models, such as Hermes 4. Not the same thing as Hermes Agent.
 - **Hermes Agent:** Nous Research's open-source, MIT-licensed agent framework, the subject of this guide.
+- **Hermes (models):** Nous Research's fine-tuned language models, such as Hermes 4. Not the same thing as Hermes Agent.
 - **Hugging Face:** The main public hub for model weights; official Qwen releases live under its `Qwen` organization.
 
 ### I
@@ -1734,9 +1734,9 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 ### U
 
 - **Unified memory:** Apple Silicon's single pool of memory shared by the CPU and GPU, which is why a 64 GB Mac can hold a 37 GB model.
-- **uv:** A fast Python package and environment manager; the Hermes installer uses it to bring its own Python.
 - **Untrusted content:** Anything the agent reads that you didn't write: web pages, emails, documents, other people's messages.
 - **USER.md:** The file in which Hermes keeps a profile of you.
+- **uv:** A fast Python package and environment manager; the Hermes installer uses it to bring its own Python.
 
 ### V
 
@@ -1745,9 +1745,9 @@ When you ask for help (the Hermes GitHub issues or the Nous Research Discord), i
 
 ### W
 
-- **WSL2 (Windows Subsystem for Linux 2):** A real Linux environment inside Windows, where the Linux install script works.
 - **WhatsApp Business Cloud API:** Meta's official API for WhatsApp bots, as opposed to unofficial bridges.
 - **Worktree (git):** A second working copy of a repository on its own branch; `hermes --worktree` isolates the agent's changes in one.
+- **WSL2 (Windows Subsystem for Linux 2):** A real Linux environment inside Windows, where the Linux install script works.
 
 ### Y
 
